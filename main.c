@@ -5,7 +5,6 @@
 
 int main(int argc, char *argv[])
 {
-	// сразу проверяем что минимум аргументов предоставлен
 	if (argc < 3)
 	{
 		fprintf(stderr, "Ошибка: недостаточное количество вводных команд\n");
@@ -15,7 +14,6 @@ int main(int argc, char *argv[])
 	const char *path = argv[1];
 	const char *cmd = argv[2];
 
-	// проверяем кол-вол арг для каждой команды
 	if (strcmp(cmd, "-r") == 0)
 	{
 		if (argc != 5)
@@ -40,27 +38,24 @@ int main(int argc, char *argv[])
 		return 1;
 	}
 
-	// извлекаеем аргументы, если не _ то пустое знач
 	const char *arg1 = (argc >= 4) ? argv[3] : NULL;
 	const char *arg2 = (argc >= 5) ? argv[4] : NULL;
 	
-	// считываем файл
 	FILE *inputfile = fopen(path, "r");
 	if (!inputfile)
 	{
 		fprintf(stderr, "Ошибка при открытии файлa\n");
 		return 1;
 	}
-	// создаем временный файл
 	size_t path_len = strlen(path);
-	char *vr_path = malloc(path_len + 5); // +5 с учетом .tmp иии пустого \0
+	char *vr_path = malloc(path_len + 5);
 	if (!vr_path)
 	{
 		fclose(inputfile);
 		return 1;
 	}
 	sprintf(vr_path, "%s.tmp", path);
-	// подготавливаем временный файл к запи$и
+	
 	FILE *out = fopen(vr_path, "w");
 	if (!out)
 	{
@@ -73,17 +68,14 @@ int main(int argc, char *argv[])
 	char line[4096];
 	while (fgets(line, sizeof(line), inputfile) != NULL)
 	{
-		// убираем \n
 		size_t cont_len = strcspn(line, "\n");
 		int has_newline = (line[cont_len] == '\n');
 		line[cont_len] = '\0';
-		// убираем \r
 		if (cont_len > 0 && line[cont_len - 1] == '\r')
 		{
 			line[cont_len - 1] = '\0';
 		}
 		
-		// блок выполнения -d (DELETE)
 		if (strcmp(cmd, "-d") == 0)
 		{
 			if (strstr(line, arg1) == NULL)
@@ -95,7 +87,6 @@ int main(int argc, char *argv[])
 				}
 			}
 		}
-		//блок выполнения -p (PASTE)
 		else if (strcmp(cmd, "-p") == 0)
 		{
 			fputs(arg1, out);
@@ -105,7 +96,6 @@ int main(int argc, char *argv[])
 				fputc('\n', out);
 			}
 		}
-		// блок выполнения -s (SPATE)
 		else if (strcmp(cmd, "-s") == 0)
 		{
 			fputs(line, out);
@@ -115,7 +105,6 @@ int main(int argc, char *argv[])
 				fputc('\n', out);
 			}
 		}
-		// блок выполнения -r (REPLACE)
 		else if (strcmp(cmd, "-r") == 0)
 		{
 			char *replaced = replace_all(line, arg1, arg2);
@@ -137,7 +126,6 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	// заканчиваем с временным файлом + переименовываем
 	fclose(inputfile);
 	fclose(out);
 	remove(path);

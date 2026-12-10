@@ -60,21 +60,19 @@ char *replace_all(const char *input, const char *old, const char *new)
 			}
 			out = tmp;
 		}
-
-		// копируем старый кусок он же префикс
+		
 		for (size_t i = 0; i < prefix; i++)
 		{
 			out[outlen + i] = p[i];
 		}
-		outlen += prefix; // сдвигаем счётчик
+		outlen += prefix;
 
-		// копируем новую строку
 		for (size_t i = 0; i < prefix; i++)
 		{
 			out[outlen + i] = new[i];
 		}
-		outlen += newlen; // сдвиг на дл новой стр
-		p = found + oldlen; // сдвиг указ на дл найд слова old
+		outlen += newlen; 
+		p = found + oldlen; 
 	}
 	out[outlen] = '\0';
 	return out;
